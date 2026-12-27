@@ -9,6 +9,6 @@ guards:
   enabled: true
   critical_actions: {{CRITICAL_ACTIONS_JSON}}
 features: {{FEATURES_JSON}}
-extensions: {}
+extensions: {{EXTENSIONS_JSON}}
 documents: {{DOCUMENTS_JSON}}
 exclude: {{EXCLUDE_JSON}}

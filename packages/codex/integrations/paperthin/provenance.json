@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/LilMGenius/paperthin",
+  "commit": "bb2b2c6abe7f927345de464717ec3aa0f0ea4130",
+  "license": "MIT",
+  "files": [
+    {
+      "source": "LICENSE",
+      "sha256": "a3f8d514b2bdd3e16ed555c53add0b3381d3890fe2af312859c0b043867c1fb3",
+      "file": "LICENSE"
+    },
+    {
+      "source": "skills/depth/mandela/SKILL.md",
+      "sha256": "ceb9864c7ccd32d704125b81af75694377d0bdf626dd7a49a3d46e255eb83cfd",
+      "file": "upstream/mandela/SKILL.md"
+    }
+  ],
+  "adaptation": {
+    "mandela": "Hames skills/mandela; upstream body unchanged, with an added use-the-user's-language line, an attribution line and a description clause for /ready acceptance criteria"
+  }
+}

@@ -1,5 +1,17 @@
 # Verification evidence
 
+## 3.1.0 (2026-12-27)
+
+Checked on macOS with Node.js 26.12.1:
+
+- `node --test --test-timeout=120000`: 134 passed, 0 failed (112 earlier tests plus 22 for the command, claim and reply-language guards and the setup reply-language option).
+- `node scripts/build.mjs` twice produced identical package bytes; `node scripts/verify.mjs` and `git diff --check` exited 0.
+- The generated `packages/claude` hooks were run as processes against a temporary configured folder: the command guard denied `del /s /q work`, the claim guard and the Korean reply guard each returned a block decision for an English answer asserting "no problems", the session-start loader returned workspace context, and the bundled doctor reported no failed check.
+
+An independent read-only review of the first version of these guards reported three blocking findings and seven further ones: commands inside shell wrappers and several cmd.exe and PowerShell forms were not recognized, a preview in one command segment excused a deletion in the next, the install notes wrongly said Git was not needed, and the stop hooks raised avoidable false alarms. The command rules were rewritten to read each command segment as words, the stop hooks were corrected, and the reviewer's reproduction cases were added as regression tests. The corrected version was not sent back for a second review.
+
+Not verified for 3.1.0: the new hooks inside a live Claude Code or Codex session, marketplace installation of this version, and any run on Windows. Windows was reviewed in code only. The native-host observations below were made on 3.0.0.
+
 ## Automated checks
 
 Final post-fix suite: `node --test --test-timeout=120000` — **112 passed, 0 failed, exit 0** (2026-09-22, 26.8 seconds). Raw receipts: `tests/.tmp/final-suite.log` and `tests/.tmp/final-suite.exit`. The following earlier checks are retained as the verification history.

@@ -13,7 +13,7 @@ Turn the user's intent into a complete, readable Hames contract. Do not start ex
 
 Read `.hames/config.yaml` and load the selected workspace through the bundled `runtime/context.js`. Read common rules, its index and relevant registered root `docs/` only. Switch the session selection when the task moves to another workspace; ask only if the target is unclear. Never force-load all docs.
 
-Use project evidence and choices already stated by the user before asking questions. Ask only about unresolved choices that would change the result.
+Use project evidence and choices already stated by the user before asking questions. Ask only about unresolved choices that would change the result. Ask the choices with the widest effect first; related choices may be asked together. Never ask the user to confirm a fact they already stated, and check what a file, tool or search can answer instead of asking. Stop asking when the remaining choices would not change the outcome.
 
 Record the goal, targets, actions, allowed and denied scope, outputs, invariants, acceptance criteria, evidence, and risk. Also record deliverable locations, work steps and dependencies, review policy, and durable-knowledge destinations. Require independent review for behavior, API, permission, data-processing, external-state, or complex judgment-heavy work; use direct verification for simple reversible work.
 
@@ -23,7 +23,13 @@ Require before, action, and after evidence for external changes unless the contr
 
 Keep spec, work plan, and handoff in one readable contract, backed by the existing machine specification. Put long-lived knowledge only in approved shared root `docs/` destinations. Automatic index bookkeeping for approved file writes is derived maintenance, not permission for other document edits.
 
-Show goal, scope, outputs, work order, review policy, and acceptance criteria before the complete machine specification. Use `present` to tie the display to the project, session, task, revision, specification hash, and display digest, then move it to `READY` without recording approval.
+Before presenting, run three checks on the draft and fix what they find:
+
+1. Guess hunt. List every statement in the draft that the user did not say and project evidence does not show. Settle each one from evidence, by asking, or by recording it as a named assumption the user can reject. For work that needs independent review, give this check to a separate reviewer with fresh context: hand over the draft and the user's own words unsummarized, without this session's reasoning. When no separate reviewer is available, do the check yourself and tell the user it was not independent.
+2. Acceptance criteria. Apply the `mandela` skill to them: each criterion needs evidence that enters from outside the agent's own judgment, such as a command result, a file state or the user's decision. Replace a criterion the agent would both define and grade.
+3. Cold read. Reread the contract as a reader who saw none of this conversation. That reader must be able to carry it out and tell when it is done.
+
+Show goal, scope, outputs, work order, review policy, and acceptance criteria before the complete machine specification. List any assumptions that remain. Use `present` to tie the display to the project, session, task, revision, specification hash, and display digest, then move it to `READY` without recording approval.
 
 Tell the user that `/go` in the same conversation approves and activates exactly this presented contract. Do not request a separate approval reply. A changed contract must be presented again.
 

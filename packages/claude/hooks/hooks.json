@@ -1,5 +1,5 @@
 {
-  "description": "Hames project-scope and evidence hooks.",
+  "description": "Hames project-scope, command, evidence, claim and reply-language hooks.",
   "hooks": {
     "SessionStart": [
       {
@@ -24,6 +24,17 @@
             "statusMessage": "Checking Hames contract scope"
           }
         ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/command-guard.js\"",
+            "timeout": 10,
+            "statusMessage": "Checking for destructive commands"
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -46,6 +57,35 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/index-sync.js\"",
             "timeout": 15,
             "statusMessage": "Updating the workspace index"
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/language-reminder.js\"",
+            "timeout": 5,
+            "statusMessage": "Keeping the chosen reply language"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/claim-guard.js\"",
+            "timeout": 10,
+            "statusMessage": "Checking claims against evidence"
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/language-guard.js\"",
+            "timeout": 10,
+            "statusMessage": "Checking the reply language"
           }
         ]
       }

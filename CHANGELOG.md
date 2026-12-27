@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.0 — Guards, mandela and Korean
+
+- `/ready` asks the widest-effect choices first and runs a guess hunt, an acceptance-criteria check and a cold read before presenting.
+- New `/mandela` skill from paperthin (MIT), kept with its license and provenance.
+- Claim guard: an answer asserting absence, no change, a pass or synchronization with no tool output in the turn is asked once for evidence.
+- Command guard: bulk or forced deletion, `git reset --hard`, `git clean`, `git checkout .` and forced pushes stop until the agent has shown the command and the user approved it, in common POSIX, cmd.exe and PowerShell forms. The approval marker is agent-written text, not an enforced prompt.
+- Optional reply language recorded by setup; `ko` turns on hooks that keep replies in Korean.
+- Setup keeps existing `extensions` when it rewrites the configuration.
+- Korean README. DryForge license history documented; pinned material stays MIT.
+- Windows reviewed in code only; not yet installed or run there.
+
 ## 3.0.0 — Workspace renewal
 
 - User-chosen first-use workspace and folder rules.

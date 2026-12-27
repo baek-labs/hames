@@ -20,7 +20,7 @@
 | `src/runtime/index.js`, `rules.js` | Inventory, index changes, audit and rules |
 | `src/runtime/context.js` | Scoped reading and session workspace selection |
 | `src/runtime/contract.js`, `doctor.js` | Task lifecycle and diagnostics |
-| `src/hooks/` | First-use context, pre-write checks, evidence, automatic indexes |
+| `src/hooks/` | First-use context, pre-write checks, evidence, automatic indexes, command, claim and reply-language guards |
 | `src/integrations/dryforge/` | Pinned original material, checksums and license |
 | `tests/` | Behavior, failure recovery, contracts and distribution tests |
 

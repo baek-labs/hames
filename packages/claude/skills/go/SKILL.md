@@ -27,6 +27,10 @@ Stop if scope must change, a required result cannot be observed, or the contract
 
 Apply verification in proportion to risk. Establish a failing check before behavior changes. Stop and report after three failures at the same point.
 
+State a result only after observing it. Before saying that something passed, is unchanged, is absent, or is in sync, run the check and show its output. When the checked scope cannot settle the question, report it as not found in the checked scope or not verified. The bundled claim hook asks once for evidence when an answer makes such a claim with no tool output in the turn.
+
+Inside a configured project the bundled command hook stops bulk or forced deletion, discarding local changes, and forced pushes. When it stops a command, show the user the exact command and what it removes, and rerun it with the approval marker only after the user approves that command. Never add the marker on your own judgment.
+
 When independent review is required, give a separate reviewer the specification plus actual diff or artifact and evidence. Record one review checklist with `record-review`, fix blocking findings, and recheck them. Do not enter `REVIEW` until required work steps and review pass.
 
 After a supported file write, the index hook updates the affected managed blocks. Verify its result; a failed index update means follow-up is needed and never authorizes deleting the original file. Use `/index` to detect changes made through shell or external apps. Keep index repair separate from its read-only audit.

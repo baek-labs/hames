@@ -227,10 +227,10 @@ function diagnose(root = process.cwd(), { pluginRoot = path.resolve(__dirname, "
     }
   }
 
-  for (const name of ["setup", "ready", "go", "index", "doctor"]) {
+  for (const name of ["setup", "ready", "go", "index", "doctor", "mandela"]) {
     checks.push(check(`skill:${name}`, fs.existsSync(path.join(skillsRoot, name, "SKILL.md")) ? "pass" : "fail", name));
   }
-  for (const name of ["scope-guard.js", "evidence-guard.js", "context-loader.js", "index-sync.js"]) {
+  for (const name of ["scope-guard.js", "evidence-guard.js", "context-loader.js", "index-sync.js", "command-guard.js", "command-rules.js", "claim-guard.js", "language-guard.js", "language-reminder.js", "stop-hook-host.js"]) {
     checks.push(check(`hook:${name}`, fs.existsSync(path.join(hooksRoot, name)) ? "pass" : "fail", name));
   }
   for (const name of ["config.schema.json", "contract.schema.json"]) {

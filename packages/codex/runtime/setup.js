@@ -4,6 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const { validLanguage } = require("./language.js");
 const {
   parseConfig,
   validateConfig,
@@ -83,6 +84,7 @@ function renderConfig(config) {
     FEATURES_JSON: jsonValue(config.features),
     DOCUMENTS_JSON: jsonValue(config.documents || []),
     EXCLUDE_JSON: jsonValue(config.exclude || []),
+    EXTENSIONS_JSON: jsonValue(config.extensions || {}),
   });
 }
 
@@ -492,8 +494,11 @@ function augmentIndexOperations(root, config, workspaces, indexOperations, setup
   return [...byPath.values()];
 }
 
-function configFor({ projectName, contractTracking, workspaces, existingConfig, documents, exclude }) {
+function configFor({ projectName, contractTracking, workspaces, existingConfig, documents, exclude, replyLanguage }) {
   const guards = existingConfig?.guards || { enabled: true, critical_actions: DEFAULT_CRITICAL_ACTIONS };
+  // Other extension settings are kept as they are; only the reply language is set from setup input.
+  const extensions = { ...(existingConfig?.extensions || {}) };
+  if (replyLanguage) extensions.language = { ...(extensions.language || {}), reply: replyLanguage };
   return {
     version: 2,
     project: { name: projectName || existingConfig?.project?.name, root: "." },
@@ -501,7 +506,7 @@ function configFor({ projectName, contractTracking, workspaces, existingConfig, 
     tracking: { contracts: contractTracking },
     guards,
     features: DEFAULT_FEATURES,
-    extensions: existingConfig?.extensions || {},
+    extensions,
     documents: documents || existingConfig?.documents || [{ path: "docs/standards.md", purpose: "Shared workspace operating rules", scope: "common", depends: [] }],
     exclude: exclude || existingConfig?.exclude || [],
   };
@@ -516,6 +521,7 @@ function planSetup({
   workspaceDecisions = [],
   documents = null,
   exclude = null,
+  replyLanguage = null,
   manifestRoot,
   skipLegacy = false,
   interactive = true,
@@ -525,6 +531,7 @@ function planSetup({
   if (!fs.existsSync(projectRoot) || !fs.statSync(projectRoot).isDirectory()) {
     throw new Error(`Project root is not a directory: ${projectRoot}`);
   }
+  if (replyLanguage != null && !validLanguage(replyLanguage)) throw new Error("replyLanguage must be a language code such as 'ko' or 'en'");
   if (!skipLegacy && !fs.existsSync(path.join(projectRoot, ".hames/config.yaml"))) {
     const legacy = require("./legacy.js");
     const detection = legacy.detectLegacy(projectRoot, { manifestRoot: manifestRoot || legacy.DEFAULT_MANIFEST_ROOT });
@@ -575,7 +582,7 @@ function planSetup({
   }
   const projectNameValue = projectName || existingConfig?.project?.name || path.basename(projectRoot);
   const selected = canonicalWorkspaces(selectedWorkspaces);
-  const config = configFor({ projectName: projectNameValue, contractTracking, workspaces: selected, existingConfig, documents, exclude });
+  const config = configFor({ projectName: projectNameValue, contractTracking, workspaces: selected, existingConfig, documents, exclude, replyLanguage });
   const configValidation = validateConfig(config);
   if (!configValidation.valid) throw new Error(`Generated configuration is invalid: ${configValidation.errors.join("; ")}`);
   const operations = [];
@@ -769,6 +776,7 @@ function readDecisionInput(file) {
     workspaceDecisions: value.workspaceDecisions ?? value.workspace_decisions ?? value.decisions,
     documents: value.documents,
     exclude: value.exclude,
+    replyLanguage: value.replyLanguage ?? value.reply_language,
     replaceEntries: value.replaceEntries ?? value.replace_entries,
   };
 }
@@ -787,6 +795,7 @@ if (require.main === module) {
         workspaceDecisions: input.workspaceDecisions || [],
         documents: input.documents,
         exclude: input.exclude,
+        replyLanguage: args["reply-language"] ?? input.replyLanguage,
         replaceEntries: input.replaceEntries || [],
         manifestRoot: args["manifest-root"],
         interactive: true,

@@ -72,7 +72,7 @@ async function verifyGeneratedFiles() {
   }
   const skillNames = (await fs.readdir(path.join(ROOT, "src/skills"), { withFileTypes: true }))
     .filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
-  assert.deepEqual(skillNames, ["doctor", "go", "index", "ready", "setup"], "Core must expose exactly five skills");
+  assert.deepEqual(skillNames, ["doctor", "go", "index", "mandela", "ready", "setup"], "Core must expose exactly six skills");
 }
 
 async function verifyJsonSurfaces() {
@@ -87,6 +87,12 @@ async function verifyJsonSurfaces() {
   assert.ok(hooks.hooks.SessionStart?.length, "SessionStart hook is required");
   assert.ok(hooks.hooks.PreToolUse?.length, "PreToolUse hook is required");
   assert.ok(hooks.hooks.PostToolUse?.length, "PostToolUse hook is required");
+  assert.ok(hooks.hooks.Stop?.length, "Stop hook is required");
+  const registered = Object.values(hooks.hooks).flat().flatMap((group) => group.hooks || []).map((handler) => handler.command);
+  for (const name of await fs.readdir(path.join(ROOT, "src/hooks"))) {
+    if (!name.endsWith("-guard.js") && !["context-loader.js", "index-sync.js", "language-reminder.js"].includes(name)) continue;
+    assert.ok(registered.includes(`node "\${CLAUDE_PLUGIN_ROOT}/hooks/${name}"`), `hook ${name} is not registered in hooks.json`);
+  }
   const registry = await readJson("src/legacy/manifests/registry.json");
   assert.equal(registry.first_commit, "e79ec568e38cc1820045d5b2969ad3ff9e942d62");
   assert.equal(registry.last_commit, "3f2d2db7554cf80966a81df91539225b4f87dd43");
@@ -102,7 +108,7 @@ async function textFiles(root) {
 async function verifyNoFixedAssumptions() {
   const roots = [path.join(ROOT, "src"), path.join(ROOT, "platform")];
   const files = [path.join(ROOT, "README.md"), ...await textFiles(path.join(ROOT, "docs"))];
-  for (const root of roots) files.push(...(await textFiles(root)).filter((file) => !file.includes(`${path.sep}legacy${path.sep}manifests${path.sep}`) && !file.includes(`${path.sep}integrations${path.sep}dryforge${path.sep}upstream${path.sep}`) && file !== path.join(ROOT, "src/runtime/legacy.js")));
+  for (const root of roots) files.push(...(await textFiles(root)).filter((file) => !file.includes(`${path.sep}legacy${path.sep}manifests${path.sep}`) && !file.includes(`${path.sep}integrations${path.sep}dryforge${path.sep}upstream${path.sep}`) && !file.includes(`${path.sep}integrations${path.sep}paperthin${path.sep}upstream${path.sep}`) && file !== path.join(ROOT, "src/runtime/legacy.js")));
   const forbidden = /\b(?:CEO|COO|CFO|CSO|CBO|Marketer|AI_COMM|Arsenal|Investment|Perplexity|Naver|Notion)\b|\/Users\/|[A-Za-z]:\\Users\\|Hames v2|v1-legacy/i;
   for (const file of files) {
     const content = await fs.readFile(file, "utf8");
@@ -115,4 +121,4 @@ await verifyManifests();
 await verifyGeneratedFiles();
 await verifyJsonSurfaces();
 await verifyNoFixedAssumptions();
-console.log("Verified manifests, schemas, hooks, generated packages, five-skill Core, and hardcoding boundaries.");
+console.log("Verified manifests, schemas, hooks, generated packages, six-skill Core, and hardcoding boundaries.");
